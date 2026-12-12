@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+
+{% block content %}
+<h1>Проєкти</h1>
+<div class="projects">
+    {% for project in projects %}
+        <a href="{{ project.get_absolute_url }}" class="card project">
+            <div class="cover">
+                {% with image=project.images.all.0 %}
+                    {% if image.medium_image %}
+                        <img src="{{ image.medium_image.url }}" alt="{{ image.alt_text }}" width="600" height="400" loading="lazy">
+                    {% else %}
+                        <i class="bi bi-image"></i>
+                    {% endif %}
+                {% endwith %}
+            </div>
+            <h2>{{ project.title }}</h2>
+            <p>{{ project.description|truncatewords:16 }}</p>
+            <span class="muted"><i class="bi bi-person"></i> {{ project.owner.get_full_name|default:project.owner.username }} · <i class="bi bi-images"></i> {{ project.total }}</span>
+        </a>
+    {% empty %}
+        <p class="muted">Проєктів ще немає.</p>
+    {% endfor %}
+</div>
+{% endblock %}

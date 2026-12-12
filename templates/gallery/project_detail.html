@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+
+{% block title %}{{ project.title }} — галерея{% endblock %}
+
+{% block content %}
+<a href="{% url 'project_list' %}" class="muted"><i class="bi bi-arrow-left"></i> Усі проєкти</a>
+<h1>{{ project.title }}</h1>
+<p>{{ project.description }}</p>
+
+{% if is_owner %}
+<form method="post" enctype="multipart/form-data" class="card form upload">
+    {% csrf_token %}
+    <h2><i class="bi bi-cloud-arrow-up"></i> Додати зображення</h2>
+    <div class="row">
+        {% for field in form %}
+            <label>
+                {{ field.label }}
+                {{ field }}
+                {% for error in field.errors %}<small class="error">{{ error }}</small>{% endfor %}
+            </label>
+        {% endfor %}
+    </div>
+    <p class="muted">JPEG, PNG або WebP, від 300×200 пікселів. EXIF-дані видаляються автоматично.</p>
+    <button type="submit" class="btn">Завантажити</button>
+</form>
+{% endif %}
+
+<div class="gallery">
+    {% for image in images %}
+        <figure class="card">
+            <a href="{{ image.large_image.url }}" target="_blank">
+                <img src="{{ image.medium_image.url }}" alt="{{ image.alt_text }}" width="600" height="400" loading="lazy">
+            </a>
+            <figcaption>
+                <img src="{{ image.thumbnail.url }}" alt="" width="50" height="50" class="thumb">
+                <div>
+                    <strong>{{ image.alt_text }}</strong>
+                    <span class="muted">{{ image.uploaded_at|date:"j E Y, H:i" }}</span>
+                    <span class="sizes">
+                        <a href="{{ image.thumbnail.url }}" target="_blank">150×150</a>
+                        <a href="{{ image.medium_image.url }}" target="_blank">600×400</a>
+                        <a href="{{ image.large_image.url }}" target="_blank">1200×800</a>
+                    </span>
+                </div>
+                {% if is_owner %}
+                    <form method="post" action="{% url 'image_delete' image.pk %}">
+                        {% csrf_token %}
+                        <button type="submit" class="link danger" title="Видалити"><i class="bi bi-trash"></i></button>
+                    </form>
+                {% endif %}
+            </figcaption>
+        </figure>
+    {% empty %}
+        <p class="muted">У галереї поки порожньо.</p>
+    {% endfor %}
+</div>
+{% endblock %}
